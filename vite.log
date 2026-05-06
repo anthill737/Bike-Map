@@ -1,0 +1,79 @@
+
+> bike-map@0.0.0 dev
+> vite
+
+Port 5173 is in use, trying another one...
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m345[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5174[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2m1:26:11 PM[22m [36m[1m[vite][22m[39m [32m✨ new dependencies optimized: [33mmaplibre-gl[32m[39m
+[2m1:26:11 PM[22m [36m[1m[vite][22m[39m [32m✨ optimized dependencies changed. reloading[39m
+[2m1:26:33 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/inject_session.html[22m
+[2m1:28:01 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/verify_map_dom.html[22m
+[2m1:38:13 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/verify_layout.html[22m
+[2m1:38:47 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/verify_layout2.html[22m
+[2m1:53:55 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/supabase.ts[22m
+[2m1:53:57 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/lib/supabase.ts[22m
+[2m1:53:59 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m1:54:01 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.tsx[22m
+[2m1:54:05 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/MapView.tsx[22m
+[2m1:54:07 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/MapView.tsx[22m
+[2m1:54:13 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/SignInPage.tsx[22m
+[2m1:54:15 PM[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+[2m1:54:15 PM[22m [36m[1m[vite][22m[39m server restarted.
+[2m2:00:37 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/inject_session.html[22m
+[2m2:00:37 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/verify_layout.html[22m
+[2m2:00:37 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/verify_layout2.html[22m
+[2m2:00:37 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T5/verify_map_dom.html[22m
+[2m3:00:28 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T6/verify_amenities.html[22m
+[2m3:01:22 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T6/verify_map_renders.html[22m
+[2m3:45:59 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T7/verify_popup.html[22m
+[2m3:46:02 PM[22m [31m[1m[vite][22m[39m [31mInternal server error: Unable to parse HTML; parse5 error code unexpected-solidus-in-tag
+ at C:/Users/AnthonyHill/OneDrive - Visionary Wealth Advisors, LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike Map/.devteam/review-scratch/P1-T7/verify_popup.html:116:76
+118|          noActionWords, html)
+119|  
+120|        // Final summary
+   |     ^
+121|        const failed = findings.filter(f => !f.ok)
+122|        const summary = document.createElement('div')[39m
+   at C:/Users/AnthonyHill/OneDrive - Visionary Wealth Advisors, LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike Map/.devteam/review-scratch/P1-T7/verify_popup.html:116:76
+      at handleParseError (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35172:9)
+      at Parser.onParseError (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35097:7)
+      at Tokenizer._err (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1155:89)
+      at Tokenizer._stateSelfClosingStartTag (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:2783:22)
+      at Tokenizer._callState (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1670:22)
+      at Tokenizer._runParsingLoop (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1179:22)
+      at Tokenizer.write (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1204:14)
+      at Parser.parse (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:4886:26)
+      at parse (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:7957:19)
+      at traverseHtml (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35092:15)
+      at async devHtmlHook (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62332:3)
+      at async applyHtmlTransforms (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35875:17)
+      at async viteIndexHtmlMiddleware (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62496:20)
+[2m3:46:39 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2m.devteam/review-scratch/P1-T7/verify_popup.html[22m
+[2m3:46:43 PM[22m [31m[1m[vite][22m[39m [31mInternal server error: Unable to parse HTML; parse5 error code unexpected-solidus-in-tag
+ at C:/Users/AnthonyHill/OneDrive - Visionary Wealth Advisors, LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike Map/.devteam/review-scratch/P1-T7/verify_popup.html:108:76
+108|        const noActionWords = !/(add to route|report broken|<button|onclick)/i.test(html)
+109|        record('AC5 popup HTML contains no action buttons / handlers',
+110|          noActionWords, html)
+   |                           ^
+111|  
+112|        const failed = findings.filter(f => !f.ok)[39m
+   at C:/Users/AnthonyHill/OneDrive - Visionary Wealth Advisors, LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike Map/.devteam/review-scratch/P1-T7/verify_popup.html:108:76
+      at handleParseError (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35172:9)
+      at Parser.onParseError (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35097:7)
+      at Tokenizer._err (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1155:89)
+      at Tokenizer._stateSelfClosingStartTag (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:2783:22)
+      at Tokenizer._callState (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1670:22)
+      at Tokenizer._runParsingLoop (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1179:22)
+      at Tokenizer.write (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:1204:14)
+      at Parser.parse (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:4886:26)
+      at parse (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-D-7KCb9p.js:7957:19)
+      at traverseHtml (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35092:15)
+      at async devHtmlHook (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62332:3)
+      at async applyHtmlTransforms (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:35875:17)
+      at async viteIndexHtmlMiddleware (file:///C:/Users/AnthonyHill/OneDrive%20-%20Visionary%20Wealth%20Advisors,%20LLC/Documents/Personal/SCRIPTS/DEV-TEAM-TESTS/Bike%20Map/node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:62496:20)
+[2m4:25:21 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/MapView.tsx[22m
+[2m4:25:23 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/MapView.tsx[22m

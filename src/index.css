@@ -1,0 +1,1486 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── Authenticated map view ─────────────────────────── */
+
+.map-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #1a1a2e;
+  color: #fff;
+  flex-shrink: 0;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+}
+
+.map-header button {
+  padding: 4px 12px;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.map-header button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.map-header button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dev-badge {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  font-weight: bold;
+}
+
+/* Wrapper that holds both the map canvas and the overlay panel */
+.map-area {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* flex: 1 + min-height: 0 allows the container to shrink inside a flex
+   column and give MapLibre a stable, non-zero height to render into. */
+.map-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Amenity popup ──────────────────────────────────── */
+
+.amenity-popup {
+  font-family: sans-serif;
+  padding: 2px 4px;
+}
+
+.amenity-popup .popup-name {
+  margin: 0 0 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.amenity-popup .popup-type {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.popup-warning-badge {
+  margin: 0 0 6px;
+  padding: 4px 7px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #b91c1c;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.popup-add-route-btn {
+  display: block;
+  margin-top: 8px;
+  padding: 5px 10px;
+  width: 100%;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.popup-add-route-btn:hover {
+  background: #2d2d52;
+}
+
+.popup-report-btn {
+  display: block;
+  margin-top: 6px;
+  padding: 5px 10px;
+  width: 100%;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.popup-report-btn:hover {
+  background: #ffedd5;
+}
+
+.popup-mark-fixed-btn {
+  display: block;
+  margin-top: 4px;
+  padding: 5px 10px;
+  width: 100%;
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.popup-mark-fixed-btn:hover:not(:disabled) {
+  background: #dcfce7;
+}
+
+.popup-mark-fixed-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Group Amenity popup badge */
+.group-amenity-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 6px;
+  background: #7c3aed;
+  color: #fff;
+  border-radius: 10px;
+  font-family: sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ── Route planning panel ───────────────────────────── */
+
+.route-panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  width: 280px;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  font-family: sans-serif;
+  font-size: 0.85rem;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.route-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.route-panel-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1a1a2e;
+}
+
+.route-clear-btn {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.route-clear-btn:hover {
+  background: #fecaca;
+}
+
+.route-mode-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.route-mode-tab {
+  flex: 1;
+  padding: 4px 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.route-mode-tab:hover {
+  background: #e5e7eb;
+}
+
+.route-mode-tab.active {
+  background: #1a1a2e;
+  color: #fff;
+  border-color: #1a1a2e;
+}
+
+.route-mode-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #6b7280;
+  line-height: 1.3;
+}
+
+.route-search-container {
+  position: relative;
+}
+
+.route-search-row {
+  display: flex;
+  gap: 4px;
+}
+
+.route-search-input {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.route-search-input:focus {
+  border-color: #1a1a2e;
+  box-shadow: 0 0 0 2px rgba(26, 26, 46, 0.15);
+}
+
+.route-geo-btn {
+  padding: 4px 7px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.route-geo-btn:hover {
+  background: #e5e7eb;
+}
+
+.route-search-status {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.route-search-dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.route-search-result {
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  color: #1f2937;
+  cursor: pointer;
+  border-bottom: 1px solid #f3f4f6;
+  line-height: 1.3;
+}
+
+.route-search-result:last-child {
+  border-bottom: none;
+}
+
+.route-search-result:hover {
+  background: #eff6ff;
+}
+
+.route-geo-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+.route-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 6px;
+}
+
+.route-point-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-point-badge {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.route-point-start {
+  background: #16a34a;
+}
+
+.route-point-end {
+  background: #dc2626;
+}
+
+.route-point-waypoint {
+  background: #7c3aed;
+}
+
+.route-point-label {
+  flex: 1;
+  font-size: 0.78rem;
+  color: #374151;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.route-remove-btn {
+  flex-shrink: 0;
+  padding: 0 5px;
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 3px;
+  color: #6b7280;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.route-remove-btn:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+/* ── Route markers (MapLibre DOM markers) ───────────── */
+
+.route-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  color: #fff;
+  font-family: sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.route-marker-start {
+  background: #16a34a;
+}
+
+.route-marker-end {
+  background: #dc2626;
+}
+
+.route-marker-waypoint {
+  background: #7c3aed;
+}
+
+/* ── Route loading / summary / error ────────────────── */
+
+.route-loading {
+  font-size: 0.78rem;
+  color: #6b7280;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 6px;
+  font-style: italic;
+}
+
+.route-error-msg {
+  font-size: 0.78rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 6px 8px;
+  line-height: 1.4;
+}
+
+.route-summary {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.route-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.route-summary-label {
+  color: #6b7280;
+}
+
+.route-summary-value {
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.route-detour-row {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 3px;
+  margin-top: 1px;
+}
+
+.route-detour-value {
+  color: #7c3aed;
+}
+
+/* ── Save route button ──────────────────────────────── */
+
+.route-save-btn {
+  width: 100%;
+  padding: 6px 0;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.route-save-btn:hover {
+  background: #2d2d52;
+}
+
+/* ── Saved Routes panel ─────────────────────────────── */
+
+.saved-routes-panel {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  width: 240px;
+  max-height: calc(100% - 20px);
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  font-family: sans-serif;
+  font-size: 0.85rem;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.saved-routes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.saved-routes-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1a1a2e;
+}
+
+.saved-routes-status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.saved-routes-error {
+  color: #b91c1c;
+  font-style: normal;
+}
+
+.saved-routes-empty {
+  font-style: normal;
+}
+
+.saved-routes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.saved-route-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.saved-route-item:last-child {
+  border-bottom: none;
+}
+
+.saved-route-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.saved-route-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-route-meta {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.saved-route-load-btn {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saved-route-load-btn:hover {
+  background: #2d2d52;
+}
+
+/* ── Save dialog modal ──────────────────────────────── */
+
+.save-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+
+.save-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  width: 300px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.save-dialog-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.save-dialog-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.save-dialog-input {
+  padding: 7px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-family: sans-serif;
+  outline: none;
+  width: 100%;
+}
+
+.save-dialog-input:focus {
+  border-color: #1a1a2e;
+  box-shadow: 0 0 0 2px rgba(26, 26, 46, 0.15);
+}
+
+.save-dialog-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+
+.save-dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.save-dialog-cancel {
+  padding: 6px 14px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.save-dialog-cancel:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.save-dialog-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.save-dialog-confirm {
+  padding: 6px 14px;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-dialog-confirm:hover:not(:disabled) {
+  background: #2d2d52;
+}
+
+.save-dialog-confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Sign-in page ───────────────────────────────────── */
+
+.sign-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  font-family: sans-serif;
+}
+
+.sign-in h1 {
+  margin: 0;
+}
+
+.sign-in form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+}
+
+.sign-in label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sign-in input {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.sign-in button {
+  padding: 8px 16px;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.sign-in button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #c00;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* ── Add Group Amenity FAB ──────────────────────────── */
+
+.add-amenity-fab {
+  position: absolute;
+  bottom: 20px;
+  right: 16px;
+  z-index: 10;
+  padding: 10px 18px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.45);
+  letter-spacing: 0.01em;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.add-amenity-fab:hover {
+  background: #6d28d9;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.55);
+}
+
+/* ── Add Group Amenity form panel ───────────────────── */
+
+.add-amenity-panel {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 10;
+  width: 280px;
+  max-height: calc(100% - 20px);
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  font-family: sans-serif;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.add-amenity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 0;
+  flex-shrink: 0;
+}
+
+.add-amenity-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.add-amenity-close {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.add-amenity-close:hover {
+  color: #111827;
+}
+
+.add-amenity-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.add-amenity-fieldset {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 6px 10px 8px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.add-amenity-legend {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+  padding: 0 4px;
+}
+
+.required-star {
+  color: #e11d48;
+}
+
+.add-amenity-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #374151;
+  cursor: pointer;
+}
+
+.add-amenity-coords-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.add-amenity-coords-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.add-amenity-coords-value {
+  font-size: 0.78rem;
+  color: #1a1a2e;
+  font-variant-numeric: tabular-nums;
+}
+
+.add-amenity-gps-btn {
+  align-self: flex-start;
+  padding: 3px 8px;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: #374151;
+}
+
+.add-amenity-gps-btn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.add-amenity-gps-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-amenity-coords-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.add-amenity-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.add-amenity-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.optional-label {
+  font-weight: 400;
+  color: #9ca3af;
+}
+
+.add-amenity-input {
+  padding: 5px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-family: sans-serif;
+  outline: none;
+}
+
+.add-amenity-input:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15);
+}
+
+.add-amenity-file-input {
+  font-size: 0.78rem;
+  color: #374151;
+}
+
+.add-amenity-photo-name {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.add-amenity-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+
+.add-amenity-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.add-amenity-cancel {
+  padding: 5px 12px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.add-amenity-cancel:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.add-amenity-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-amenity-submit {
+  padding: 5px 14px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-amenity-submit:hover:not(:disabled) {
+  background: #6d28d9;
+}
+
+.add-amenity-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Report Broken dialog modal ─────────────────────── */
+
+.report-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+
+.report-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  width: 320px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-dialog-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.report-dialog-amenity {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.report-dialog-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.report-dialog-textarea {
+  padding: 7px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-family: sans-serif;
+  outline: none;
+  resize: vertical;
+  width: 100%;
+}
+
+.report-dialog-textarea:focus {
+  border-color: #c2410c;
+  box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.15);
+}
+
+.report-dialog-char-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+}
+
+.report-dialog-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+
+.report-dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.report-dialog-cancel {
+  padding: 6px 14px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.report-dialog-cancel:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.report-dialog-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.report-dialog-submit {
+  padding: 6px 14px;
+  background: #c2410c;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-dialog-submit:hover:not(:disabled) {
+  background: #9a3412;
+}
+
+.report-dialog-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Map header action group ────────────────────────── */
+
+.map-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Admin invite management screen ─────────────────── */
+
+.admin-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: sans-serif;
+}
+
+.admin-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 16px;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.admin-section {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 560px;
+}
+
+.admin-section-title {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.admin-add-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-add-email-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 7px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-family: sans-serif;
+  outline: none;
+}
+
+.admin-add-email-input:focus {
+  border-color: #1a1a2e;
+  box-shadow: 0 0 0 2px rgba(26, 26, 46, 0.15);
+}
+
+.admin-add-role-select {
+  padding: 7px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-family: sans-serif;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.admin-add-role-select:focus {
+  border-color: #1a1a2e;
+}
+
+.admin-add-submit-btn {
+  padding: 7px 16px;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-add-submit-btn:hover:not(:disabled) {
+  background: #2d2d52;
+}
+
+.admin-add-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-error {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+
+.admin-loading {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.admin-invites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-invite-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f4f6;
+  gap: 8px;
+}
+
+.admin-invite-item:last-child {
+  border-bottom: none;
+}
+
+.admin-invite-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-invite-email {
+  font-size: 0.88rem;
+  color: #1f2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-invite-role {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.admin-invite-role-admin {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.admin-invite-role-member {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.admin-invites-empty {
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-style: italic;
+  padding: 8px 0;
+}
+
+.admin-remove-btn {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-remove-btn:hover:not(:disabled) {
+  background: #fecaca;
+}
+
+.admin-remove-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── OSM fetch error banner ─────────────────────────── */
+
+.osm-fetch-error {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 8px 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-family: sans-serif;
+  font-size: 0.82rem;
+  color: #b91c1c;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.osm-fetch-error-retry {
+  margin-left: 8px;
+  padding: 2px 8px;
+  background: #b91c1c;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: sans-serif;
+}
+
+.osm-fetch-error-retry:hover {
+  background: #9b1515;
+}
+
+/* ── Amenity loading badge ───────────────────────────── */
+
+.amenity-loading-badge {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 5px 12px;
+  background: rgba(26, 26, 46, 0.82);
+  color: #fff;
+  border-radius: 12px;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ── Locate error badge ──────────────────────────────── */
+
+.locate-error-badge {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 6px 12px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 6px;
+  font-family: sans-serif;
+  font-size: 0.78rem;
+  color: #c2410c;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+/* ── Locate Me button ────────────────────────────────── */
+
+.locate-me-btn {
+  position: absolute;
+  bottom: 64px;
+  right: 16px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.locate-me-btn:hover:not(:disabled) {
+  background: #f0f9ff;
+}
+
+.locate-me-btn:disabled,
+.locate-me-btn--locating {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
