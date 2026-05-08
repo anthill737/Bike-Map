@@ -1,6 +1,5 @@
 import { useState, FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
-import { checkInviteRpc } from '../lib/invites'
 
 type Status = 'idle' | 'loading' | 'sent' | 'error'
 
@@ -25,13 +24,6 @@ function SignInPage() {
     setErrorMessage('')
 
     try {
-      const invited = await checkInviteRpc(email)
-      if (!invited) {
-        setStatus('error')
-        setErrorMessage('This email is not on the invite list.')
-        return
-      }
-
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: window.location.origin },

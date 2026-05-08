@@ -18,7 +18,8 @@ function App() {
   const [session, setSession] = useState<Session | null | undefined>(
     DEV_SKIP_AUTH ? DEV_SESSION : undefined
   )
-  const [userRole, setUserRole] = useState<InviteRole | null>(null)
+  const [userRole, setUserRole] = useState<InviteRole>('member')
+  const [roleLoaded, setRoleLoaded] = useState(DEV_SKIP_AUTH)
   const [showAdminScreen, setShowAdminScreen] = useState(false)
 
   useEffect(() => {
@@ -32,33 +33,49 @@ function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
-      if (!session) setShowAdminScreen(false)
+      if (!session) {
+        setShowAdminScreen(false)
+        setRoleLoaded(false)
+      }
     })
 
     return () => subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
-    // In dev mode there is no real Supabase connection, so treat the synthetic
-    // dev session as admin so the invite management screen can be exercised.
     if (DEV_SKIP_AUTH) {
       setUserRole('admin')
+      setRoleLoaded(true)
       return
     }
 
     if (!session?.user?.email) {
-      setUserRole(null)
+      setUserRole('member')
+      setRoleLoaded(true)
       return
     }
-    checkInvite(session.user.email).then(invite => {
-      setUserRole(invite?.role ?? null)
-    })
+
+    setRoleLoaded(false)
+    checkInvite(session.user.email)
+      .then(invite => {
+        // Default to 'member' if email isn't in the invites table.
+        setUserRole(invite?.role ?? 'member')
+        setRoleLoaded(true)
+      })
+      .catch(() => {
+        // Invites table may not exist or is unreachable — treat as member.
+        setUserRole('member')
+        setRoleLoaded(true)
+      })
   }, [session])
 
   // Still resolving the initial session from storage
   if (session === undefined) return null
 
   if (session === null) return <SignInPage />
+
+  // Checking invite status (admin role lookup)
+  if (!roleLoaded) return null
 
   if (showAdminScreen) {
     return (

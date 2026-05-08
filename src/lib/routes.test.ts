@@ -3,6 +3,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('./supabase', () => ({
   supabase: {
     from: vi.fn(),
+    auth: {
+      getSession: vi.fn(),
+    },
   },
 }))
 
@@ -23,6 +26,14 @@ const SAVED_ROUTE: SavedRoute = {
   end_point: END,
   waypoints: WAYPOINTS,
   group_id: 'default',
+}
+
+function mockSession(email: string | null = 'rider@example.com') {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  vi.mocked((supabase.auth as any).getSession).mockResolvedValue({
+    data: { session: email ? { user: { email } } : null },
+    error: null,
+  })
 }
 
 beforeEach(() => {
@@ -131,10 +142,13 @@ describe('saveRoute', () => {
 // ── listSavedRoutes ───────────────────────────────────────────────────────────
 
 describe('listSavedRoutes', () => {
-  function mockSelect(result: { data: unknown; error: unknown }) {
+  function mockSelect(result: { data: unknown; error: unknown }, email = 'rider@example.com') {
+    mockSession(email)
     vi.mocked(supabase.from).mockReturnValue({
       select: vi.fn().mockReturnValue({
-        order: vi.fn().mockResolvedValue(result),
+        eq: vi.fn().mockReturnValue({
+          order: vi.fn().mockResolvedValue(result),
+        }),
       }),
     } as unknown as ReturnType<typeof supabase.from>)
   }
@@ -150,14 +164,39 @@ describe('listSavedRoutes', () => {
   })
 
   it('requests descending order by created_at', async () => {
+    mockSession()
     const orderMock = vi.fn().mockResolvedValue({ data: [], error: null })
     vi.mocked(supabase.from).mockReturnValue({
-      select: vi.fn().mockReturnValue({ order: orderMock }),
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({ order: orderMock }),
+      }),
     } as unknown as ReturnType<typeof supabase.from>)
 
     await listSavedRoutes()
 
     expect(orderMock).toHaveBeenCalledWith('created_at', { ascending: false })
+  })
+
+  it('filters routes by the current user email', async () => {
+    mockSession('specific@example.com')
+    const eqMock = vi.fn().mockReturnValue({
+      order: vi.fn().mockResolvedValue({ data: [], error: null }),
+    })
+    vi.mocked(supabase.from).mockReturnValue({
+      select: vi.fn().mockReturnValue({ eq: eqMock }),
+    } as unknown as ReturnType<typeof supabase.from>)
+
+    await listSavedRoutes()
+
+    expect(eqMock).toHaveBeenCalledWith('creator_email', 'specific@example.com')
+  })
+
+  it('returns an empty array when there is no active session', async () => {
+    mockSession(null)
+
+    const result = await listSavedRoutes()
+    expect(result).toEqual([])
+    expect(supabase.from).not.toHaveBeenCalled()
   })
 
   it('returns an empty array when there are no saved routes', async () => {

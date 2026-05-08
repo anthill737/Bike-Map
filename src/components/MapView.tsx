@@ -162,7 +162,7 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
   const [isSubmittingReport, setIsSubmittingReport] = useState(false)
   const [reportSubmitError, setReportSubmitError] = useState<string | null>(null)
 
-  // Geolocation state
+  // Geolocation state — used by "Locate" header button
   const [isLocating, setIsLocating] = useState(false)
   const [locateError, setLocateError] = useState<string | null>(null)
 
@@ -865,6 +865,13 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
     const name = saveRouteName.trim()
     if (!name || !routeStart || !routeEnd) return
 
+    if (import.meta.env.VITE_DEV_SKIP_AUTH === 'true') {
+      setSaveError(
+        'Dev mode: saving routes requires a real sign-in. Visit https://bike-map.vercel.app or remove VITE_DEV_SKIP_AUTH=true from .env.'
+      )
+      return
+    }
+
     setIsSaving(true)
     setSaveError(null)
 
@@ -884,12 +891,15 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
       const code = err && typeof err === 'object' && 'code' in err
         ? String((err as { code: unknown }).code)
         : ''
-      if (code === '42P01') {
-        setSaveError('Database not set up — run Migration 3 in Supabase SQL Editor (see RUN.md Step 5).')
+      const msg = err && typeof err === 'object' && 'message' in err
+        ? String((err as { message: unknown }).message)
+        : String(err)
+      if (code === '42P01' || code === 'PGRST205') {
+        setSaveError('Routes table not found — run the database migrations in the Supabase SQL Editor (see RUN.md Step 5).')
       } else if (code === '42501') {
-        setSaveError('Permission denied — confirm your email is on the invite list.')
+        setSaveError('Permission denied — try signing out and back in.')
       } else {
-        setSaveError('Could not save route. Check the browser console for details.')
+        setSaveError(`Could not save route (${code || 'error'}): ${msg}. Try signing out and back in.`)
       }
     } finally {
       setIsSaving(false)
@@ -969,7 +979,7 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
       if (code === '42P01') {
         setAmenitySubmitError('Database not set up — run Migrations in Supabase SQL Editor (see RUN.md).')
       } else if (code === '42501') {
-        setAmenitySubmitError('Permission denied — confirm your email is on the invite list.')
+        setAmenitySubmitError('Permission denied — try signing out and back in.')
       } else {
         setAmenitySubmitError('Could not save amenity. Check the browser console for details.')
       }
@@ -1005,7 +1015,7 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
         ? String((err as { code: unknown }).code)
         : ''
       if (code === '42501') {
-        setReportSubmitError('Permission denied — confirm your email is on the invite list.')
+        setReportSubmitError('Permission denied — try signing out and back in.')
       } else {
         setReportSubmitError('Could not submit report. Check the browser console for details.')
       }
@@ -1031,6 +1041,29 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
           {isDevMode && <span className="dev-badge"> [DEV]</span>}
         </span>
         <div className="map-header-actions">
+          {/* Locate me — centers the map on the user's current position */}
+          <button
+            className={`map-header-btn${isLocating ? ' map-header-btn--loading' : ''}`}
+            onClick={handleLocateMe}
+            disabled={isLocating}
+            title="Center map on my location"
+            data-testid="locate-me-btn"
+          >
+            {isLocating ? '…' : 'Locate'}
+          </button>
+
+          {/* Add Group Amenity */}
+          {!showAddAmenityForm && (
+            <button
+              className="map-header-btn map-header-btn--amenity"
+              onClick={handleOpenAddAmenityForm}
+              title="Add a new amenity to the map"
+              data-testid="add-amenity-fab"
+            >
+              + Amenity
+            </button>
+          )}
+
           {isAdmin && onManageInvites && (
             <button onClick={onManageInvites} data-testid="manage-invites-btn">
               Manage Invites
@@ -1074,17 +1107,6 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
           </div>
         )}
 
-        {/* Locate me button */}
-        <button
-          className={`locate-me-btn${isLocating ? ' locate-me-btn--locating' : ''}`}
-          data-testid="locate-me-btn"
-          onClick={handleLocateMe}
-          title="Center map on my location"
-          disabled={isLocating}
-        >
-          {isLocating ? '…' : '📍'}
-        </button>
-
         <RoutePlanPanel
           placementMode={placementMode}
           routeStart={routeStart}
@@ -1105,18 +1127,6 @@ function MapView({ session, isAdmin = false, onManageInvites }: MapViewProps) {
           onLoadRoute={handleLoadRoute}
           refreshTrigger={savedRoutesRefreshTrigger}
         />
-
-        {/* Floating action button — opens the Add Amenity form */}
-        {!showAddAmenityForm && (
-          <button
-            className="add-amenity-fab"
-            data-testid="add-amenity-fab"
-            onClick={handleOpenAddAmenityForm}
-            title="Add a new amenity to the map"
-          >
-            + Add amenity
-          </button>
-        )}
 
         {showAddAmenityForm && (
           <AddGroupAmenityForm
