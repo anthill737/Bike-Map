@@ -39,9 +39,14 @@ export async function saveRoute(params: {
 }
 
 export async function listSavedRoutes(): Promise<SavedRoute[]> {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const email = sessionData.session?.user?.email
+  if (!email) return []
+
   const { data, error } = await supabase
     .from('routes')
     .select('*')
+    .eq('creator_email', email)
     .order('created_at', { ascending: false })
 
   if (error) {

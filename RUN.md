@@ -27,7 +27,7 @@ follow the full setup steps below.
 ### Map features in dev mode
 
 - **OSM Amenity icons** (bathrooms and water stations) are loaded from OpenStreetMap and appear on the map. The **"Loading amenities…"** badge at the bottom of the map shows when a fetch is in progress.
-- **📍 Locate me** button (bottom-right, above the + Add Amenity button) — tap it to center the map on your device's GPS location. The browser will ask for location permission; if you deny it, a brief message is shown and the map stays at the current position. On first load the app automatically requests your location once.
+- **Locate** button (in the app header, next to the **+ Amenity** button) — tap it to center the map on your device's GPS location. The browser will ask for location permission; if you deny it, a brief message is shown and the map stays at the current position. On first load the app automatically requests your location once.
 
 ---
 
@@ -101,64 +101,82 @@ If you skip this step, clicking "Send sign-in link" will fail with a network err
 
 ---
 
-### Step 5 — Run the database migrations
+### Step 5 — Set up the database
 
-Run **all five** migration files below in order via the Supabase SQL Editor:
+The project folder contains a file called **`database-setup.sql`**. You will open it
+in Notepad, copy all of its contents, and paste them into the Supabase SQL Editor.
 
-**Dashboard → SQL Editor → New query**
+#### Open the Supabase SQL Editor
 
-#### Migration 1: invites table, seed, and sign-up trigger
+1. In your Supabase project dashboard, click **SQL Editor** in the left sidebar (the icon looks like `</>`)
+2. Click **New query** near the top-left of the page — a blank text area appears
 
-1. Open `supabase/migrations/20260504000000_create_invites.sql` from this repo.
-2. **Check the seed email before running.** Near the bottom of the file, the migration seeds `anthonyhill737@gmail.com` as the initial Admin. If you are a different user setting up your own instance, edit that line to your own email address before pasting, or insert your email separately after the migration runs (see "Adding Group Members" below).
-3. Paste its entire contents into the SQL Editor.
-4. Click **Run**. You should see a success message.
+#### Copy and run the SQL
 
-> **Why this matters:** The sign-in page checks the `invites` table before sending a magic-link. If no row exists for your email, sign-in returns "not invited" — even on a fresh deployment. The seed row in Migration 1 is the first Admin entry; without it, nobody can sign in.
+1. Open **File Explorer** and navigate to the Bike Map project folder
+2. Right-click the file **`database-setup.sql`** → **Open with** → **Notepad**
+3. In Notepad: press **Ctrl+A** to select all, then **Ctrl+C** to copy
+4. Click inside the blank Supabase SQL Editor text area
+5. Press **Ctrl+A** then **Delete** to clear any existing text
+6. Press **Ctrl+V** to paste
+7. Click the green **Run** button (or press **Ctrl+Enter**)
 
-#### Migration 2: invite-check RPC for the sign-in page
+> ⚠️ **If you get a syntax error:** You may have opened RUN.md instead of `database-setup.sql`.
+> RUN.md is a formatted document; `database-setup.sql` is the plain SQL file. Open
+> `database-setup.sql` in Notepad, copy from there, and try again.
 
-1. Open `supabase/migrations/20260504000001_invite_check_rpc.sql` from this repo.
-2. Paste its entire contents into the SQL Editor.
-3. Click **Run**. You should see a success message.
+#### Confirm all 4 tables were created — REQUIRED
 
-#### Migration 3: routes, group amenities, and reports tables
+The last statement in `database-setup.sql` is a verification SELECT. After clicking **Run**,
+look at the **Results panel** at the bottom of the SQL Editor. You should see exactly
+**4 rows** confirming all tables were created:
 
-1. Open `supabase/migrations/20260504000002_create_routes_group_amenities_reports.sql` from this repo.
-2. Paste its entire contents into the SQL Editor.
-3. Click **Run**. You should see a success message.
+| table_name      | status   |
+|-----------------|----------|
+| group_amenities | EXISTS ✓ |
+| invites         | EXISTS ✓ |
+| reports         | EXISTS ✓ |
+| routes          | EXISTS ✓ |
 
-#### Migration 4: group amenities RPC (lat/lng extraction)
+**If you see fewer than 4 rows**, the SQL stopped partway through (possibly due to a
+timeout or a statement that failed silently). Click **New query**, paste the full
+contents of `database-setup.sql` again, and click **Run**. The file is safe to run
+multiple times — every statement is idempotent and will not duplicate data.
 
-1. Open `supabase/migrations/20260504000003_group_amenities_helpers.sql` from this repo.
-2. Paste its entire contents into the SQL Editor.
-3. Click **Run**. You should see a success message.
+**If you see 0 rows or the Results panel is empty**, you may be looking at the wrong
+Supabase project. Check that the project shown in the top-left of the Supabase dashboard
+is the same one whose API URL is configured in your Vercel environment variables
+(see Step 12).
 
-#### Migration 5: admin invite management RLS policies
+> **Note — "Table public.spatial_ref_sys is public, but RLS has not been enabled":**
+> This warning from Supabase Advisor is expected and safe to ignore. `spatial_ref_sys`
+> is an internal PostGIS reference table that Supabase exposes automatically. You did
+> not create it and cannot add RLS to it. It does not contain any of your app's data.
 
-1. Open `supabase/migrations/20260504000004_admin_invite_rls.sql` from this repo.
-2. Paste its entire contents into the SQL Editor.
-3. Click **Run**. You should see a success message.
+#### After running the SQL
 
-> **This migration is required for the Manage Invites screen to work.** It
-> creates the `get_my_invite_role()` helper function and the RLS policies that
-> allow Admins to list, add, and remove Invites while blocking non-Admin writes.
+1. **Sign out** of Bike Map at `https://bike-map.vercel.app` (Sign out button in the header)
+2. **Sign in again** — enter your email, click "Send sign-in link", and click the link in the email
+3. The Saved Routes panel (top-right of the map, click ▼ to expand) should now show
+   **"No saved routes yet."** instead of an error
 
-> **Tip:** All five migrations are idempotent (safe to re-run). If you need to reset, drop your Supabase project and recreate it, then re-run all five migrations.
+> **If you previously ran the database setup before May 2026:** The Saved Routes
+> access policy was updated so each user sees only their own routes. Re-run
+> `database-setup.sql` in the SQL Editor to apply the fix — it is safe to run
+> multiple times and will not delete any data.
 
-#### Adding Group Members
+#### Granting Admin access to additional emails
 
-To invite additional people, insert rows into the `invites` table via the Supabase Table Editor or an additional SQL query:
+Both `anthonyhill737@gmail.com` and `anthony.hill@vwa-llc.com` are already seeded as Admins
+by `database-setup.sql`. After signing in you should see the **Manage Invites** button in the header.
+
+To add a different email as Admin, open a **New query** in the SQL Editor and run:
 
 ```sql
--- Add a regular Group Member
-INSERT INTO public.invites (email, role) VALUES ('someone@example.com', 'member');
-
--- Add a second Admin
-INSERT INTO public.invites (email, role) VALUES ('other-admin@example.com', 'admin');
+INSERT INTO public.invites (email, role)
+VALUES ('your@email.com', 'admin')
+ON CONFLICT (email) DO UPDATE SET role = 'admin';
 ```
-
-If you use more than one email address (e.g. a personal Gmail and a work address), add **both** — each email is checked independently against the `invites` table before a sign-in link is sent.
 
 ---
 
@@ -219,7 +237,6 @@ This script builds and deploys the current code using the Vercel CLI with the st
 Once local sign-in works end-to-end, you can deploy to a public URL using Vercel (recommended) or Netlify.
 
 **Prerequisites before deploying:**
-- All five Supabase migrations applied (Steps 2–5 above)
 - Real values for `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GRAPHHOPPER_API_KEY` in hand
 
 ---
@@ -351,19 +368,20 @@ Magic-link emails include a redirect URL. Supabase blocks redirects to origins i
 
 ### Deployment verification checklist
 
-After deploying, confirm every item before sharing the URL with Group Members:
+After deploying, confirm every item before sharing the URL:
 
 1. [ ] Open `https://bike-map.vercel.app` in a browser — the sign-in form is visible
 2. [ ] The sign-in page title shows "Bike Map"
 3. [ ] Chrome DevTools → Console (F12) shows no red errors on the sign-in page
-4. [ ] Enter your invited email and click **Send sign-in link** → you receive the magic-link email within ~1 minute
+4. [ ] Enter your email and click **Send sign-in link** → you receive the magic-link email within ~1 minute
 5. [ ] Click the magic-link in the email → the app opens **at `https://bike-map.vercel.app`** and you are signed in (if this redirects to `localhost`, complete Step 13 and request a new sign-in link)
 6. [ ] The map renders with tile imagery — no blank/grey screen
 7. [ ] OSM Amenity icons (amber circles = bathrooms, blue circles = water stations) appear on the map — if no icons appear after 5–10 seconds, pan the map; a "Loading amenities…" badge appears at the bottom while they load
 8. [ ] Tapping an Amenity icon shows the popup (type, "Add to Route", "Report broken")
-9. [ ] The **📍 Locate me** button (bottom-right) centers the map on your GPS location after you grant permission
+9. [ ] The **Locate** button (in the header) centers the map on your GPS location after you grant permission
 10. [ ] Route planning: click a Start point, click an End point → a blue route line appears with distance and time in the left panel
-11. [ ] On a phone (or Chrome DevTools device emulation, F12 → device toolbar), the layout is usable
+11. [ ] Click **▼ Saved Routes** (top-right panel) → expand it → you can save and reload routes; only routes you created are shown
+12. [ ] On a phone (or Chrome DevTools device emulation, F12 → device toolbar), the layout is usable
 
 ---
 
@@ -398,6 +416,77 @@ When deploying, add all three `VITE_*` variables to your Vercel or Netlify proje
 
 ## Troubleshooting
 
+**Routes / reports / amenities show errors in the browser — "Not found" or server returned 404**
+The database tables have not been created in your Supabase project. Follow Step 5 to run
+`database-setup.sql` in the Supabase SQL Editor. After running, check the Results panel for
+all 4 rows (invites, routes, group_amenities, reports). If any rows are missing, paste the
+file into a **New query** and run it again. Once all 4 tables appear, sign out of the app
+and sign back in to refresh your session.
+
+> **If you're certain you ran the SQL:** you may be looking at a different Supabase project
+> than the one configured in Vercel. In the Vercel dashboard → Settings → Environment
+> Variables, confirm `VITE_SUPABASE_URL` matches the project where you ran the SQL
+> (e.g. `https://tgjxpjhqxhgcxzwyzzyr.supabase.co`). If they don't match, run the SQL
+> on the correct project or update the Vercel env var, then redeploy.
+
+**I can see Saved Routes from other signed-in accounts**
+The routes access policy was updated so each Group Member sees only their own Saved Routes.
+To apply this fix to an existing Supabase project, open a **New query** in the SQL Editor and run:
+
+```sql
+DROP POLICY IF EXISTS "Group Member reads routes" ON public.routes;
+CREATE POLICY "Group Member reads routes"
+  ON public.routes FOR SELECT TO authenticated
+  USING (creator_email = auth.email());
+```
+
+Alternatively, re-run the full `database-setup.sql` file — it is safe to run multiple times
+and automatically applies the corrected policy. After running, redeploy the app:
+
+```
+node deploy-vercel.mjs
+```
+
+**Magic-link email never arrives in your inbox**
+
+Check these in order:
+
+1. **Spam / Junk folder** — Supabase sends from `noreply@mail.supabase.io`. Most email
+   clients will treat this as spam on first receipt. Check Spam/Junk immediately after
+   clicking "Send sign-in link".
+
+2. **Corporate email filtering** — Exchange, Microsoft 365 Defender, and Google Workspace
+   with strict filtering frequently quarantine or silently drop Supabase emails. If you
+   are signing in with a work address (e.g. `you@company.com`), try signing in with a
+   personal Gmail address first. If the Gmail link arrives quickly but the work address
+   doesn't, corporate spam filtering is the cause. Solutions:
+   - Add `mail.supabase.io` and `supabase.io` to your email's safe-senders / allowlist.
+   - Ask your IT administrator to whitelist `mail.supabase.io`.
+   - For a long-term fix, configure a **custom SMTP provider** (see below).
+
+3. **Rate limiting** — Supabase free tier limits magic-link emails to **3 per email
+   address per hour**. If you have clicked "Send sign-in link" multiple times in quick
+   succession, subsequent emails are silently dropped. Wait one hour, then try again
+   from a fresh visit to `https://bike-map.vercel.app`.
+
+4. **Wrong redirect URL** — If Step 13 has not been completed, Supabase may reject the
+   sign-in request before sending the email. Complete Step 13 (set Site URL and Redirect
+   URLs in Supabase Authentication → URL Configuration), then request a fresh link.
+
+5. **Custom SMTP (recommended for production)** — Supabase's built-in email has low
+   deliverability compared to dedicated email providers. For reliable delivery to
+   corporate inboxes, configure a custom SMTP provider in your Supabase dashboard:
+   **Authentication → Settings → SMTP Settings**. [Resend](https://resend.com),
+   [SendGrid](https://sendgrid.com), and [Postmark](https://postmarkapp.com) all have
+   generous free tiers and high deliverability.
+
+**Supabase Advisor warns "Table public.spatial_ref_sys is public, but RLS has not been enabled"**
+This is expected and safe to ignore. `spatial_ref_sys` is an internal PostGIS reference
+table that Supabase automatically includes in the `public` schema when you enable PostGIS.
+You did not create it, you cannot add RLS to it, and it contains no application data.
+Supabase's security advisor flags it for all PostGIS-enabled projects — it is a known
+advisory that does not affect your app.
+
 **Magic-link email redirects to `localhost` instead of the production URL**
 This is the most common production issue. It happens for one of two reasons:
 
@@ -417,58 +506,51 @@ This means the app cannot connect to Supabase. Check in order:
 3. **Your `VITE_SUPABASE_ANON_KEY` is correct** — copy it from Project Settings → API → anon / public key (not the service role key).
 4. Restart the dev server after editing `.env`.
 
-**Your invited email shows the "not invited" error**
-This means the sign-in page's invite pre-check could not find your email in the `invites` table.
-Check the following in order:
-
-1. **Confirm all five migrations ran.** Open the Supabase Table Editor and verify the `invites` table exists with your email row. If the table is missing, re-run Migration 1. If the table exists but your row is missing, insert it:
-   ```sql
-   INSERT INTO public.invites (email, role) VALUES ('your@email.com', 'admin');
-   ```
-2. **You are using a different email than what is in `invites`.** For example, if Migration 1 seeded `anthonyhill737@gmail.com` but you are signing in with `anthony.hill@vwa-llc.com`, you will get "not invited". Add the second email:
-   ```sql
-   INSERT INTO public.invites (email, role) VALUES ('anthony.hill@vwa-llc.com', 'member');
-   ```
-3. **Check for a stale auth user.** If you tried signing in before the migrations ran, a broken user record may exist in `auth.users`. Go to **Authentication → Users** in the Supabase dashboard, delete any entry for your email, then try again.
-4. **Confirm Migration 2 ran.** The invite pre-check uses the `check_invite_status` RPC function. If that function doesn't exist, the pre-check silently falls back to `true` (invited) and you'll see a different error at the OTP step instead. Run Migration 2 to install the function.
-
 **Amenity icons (bathrooms / water stations) are not visible on the map**
 Amenity icons come from OpenStreetMap via the Overpass API (no Supabase auth needed). If they don't appear:
 
 1. **Wait 5–10 seconds and watch for the "Loading amenities…" badge** at the bottom center of the map. If you see the badge but it never goes away, the fetch is hanging — try panning the map to trigger a new fetch.
 2. **Check for a fetch error banner.** If Overpass returns an error, a red banner appears at the bottom: "⚠ Could not load public amenities." Click **Retry** to try again.
 3. **Make sure you are zoomed in enough.** At very high zoom-out levels (zoom < 10) there may not be enough amenities in the bounding box to be visible. Zoom into a populated area and they should appear.
-4. **Try the 📍 Locate me button** to center on your actual location — the default center is Chicago, and if your real location is far away, the initial fetch covers an area with no amenities.
+4. **Try the Locate button (in the header)** to center on your actual location — the default center is Chicago, and if your real location is far away, the initial fetch covers an area with no amenities.
 5. **Check your network** — Overpass (overpass-api.de) is a third-party public service. If it is temporarily down or rate-limiting, the app automatically tries two fallback mirrors. A full failure is surfaced as the red error banner.
 6. **Disable browser extensions temporarily** — ad blockers and privacy extensions sometimes block requests to overpass-api.de. Try in an incognito window.
 
-**Sign-in fails with a Supabase error after the invite check passes**
-The sign-in page shows the actual Supabase error message in this case (e.g. "Email rate limit exceeded", "Invalid API key"). Check:
-- Your `.env` credentials match the Supabase project where you ran the migrations.
+**Sign-in fails with a Supabase error**
+The sign-in page shows the actual Supabase error message. Check:
+- Your `.env` credentials match the Supabase project where Email auth is enabled.
 - Supabase's email rate limit (3 emails/hour on the free tier). Wait an hour and try again, or configure a custom SMTP provider in **Authentication → Settings → SMTP Settings**.
 
-**"Database not set up — run Migration 3" when saving a route**
-Migration 3 creates the `routes`, `group_amenities`, and `reports` tables. If you ran only Migrations 1 and 2, saving a route will fail with this message. Open the Supabase SQL Editor, paste the contents of `supabase/migrations/20260504000002_create_routes_group_amenities_reports.sql`, and click **Run**.
+**"Routes table not found" or "Could not find table 'public.routes'" when saving a route**
+The database setup SQL from Step 5 has not been run yet (or did not complete successfully). Go to
+the Supabase SQL Editor, paste the full SQL block from Step 5 above, and click **Run**. After it
+succeeds, sign out and back in to refresh your session.
 
 **"Permission denied" when saving a route**
-The RLS policy requires your signed-in email to exist in the `invites` table. Verify in the Supabase Table Editor that `public.invites` contains a row for your email. If not, add it:
-```sql
-INSERT INTO public.invites (email, role) VALUES ('your@email.com', 'member');
-```
-Then sign out and sign back in so Supabase issues a fresh JWT.
+The RLS policy on the `routes` table requires a valid authenticated session. Make sure you are signed in and your session hasn't expired (sign out and back in). If the error persists, confirm the Step 5 SQL was applied successfully.
+
+**"Schema cache out of date — sign out and sign back in"**
+PostgREST caches the database schema and occasionally needs a refresh after new tables are created.
+Sign out of the app, then sign back in. If you just ran the Step 5 SQL, the `NOTIFY pgrst` at the
+end of the block triggers an immediate reload — but a fresh sign-in also forces a token refresh
+that resolves this.
 
 **The Manage Invites screen shows "Failed to load invites"**
-This means Migration 5 (`20260504000004_admin_invite_rls.sql`) has not been applied. Without it, the
-`get_my_invite_role()` function and the admin RLS policies do not exist, so listing, adding, and
-removing Invites all fail. Open the Supabase SQL Editor, paste Migration 5, and click **Run**.
+The Step 5 SQL creates the `get_my_invite_role()` function and admin RLS policies. If you see this
+error, the SQL was not run. Paste and run the Step 5 SQL block, then sign out and back in.
 
-**"Permission denied — only Admins can add Invites" when adding an invite**
-Same root cause as above — Migration 5 is missing. Apply it in the Supabase SQL Editor.
+**I don't see the Manage Invites button after signing in**
+The Manage Invites button is only visible to users with `role = 'admin'` in the `invites` table.
+The Step 5 SQL seeds both `anthonyhill737@gmail.com` and `anthony.hill@vwa-llc.com` as Admins.
+If you used a different email, open a New query in the SQL Editor and run:
 
-**Non-admin Group Member can see the Manage Invites button**
-This should not happen. The button is hidden unless the signed-in user's invite row has `role = 'admin'`.
-If you see this, check whether `checkInvite` is returning the correct role for that user. Confirm the
-`invites` table row for that email has `role = 'member'`, not `role = 'admin'`.
+```sql
+INSERT INTO public.invites (email, role)
+VALUES ('your@email.com', 'admin')
+ON CONFLICT (email) DO UPDATE SET role = 'admin';
+```
+
+Then sign out and sign back in so the app re-reads your role.
 
 **"Redirect URL not allowed" after clicking the magic-link email (production only)**
 The deployed URL has not been added to Supabase's redirect allowlist. Follow Step 13 in the
@@ -480,11 +562,11 @@ Ensure your deployed URL uses `https://`. MapLibre GL and the Geolocation API bo
 origin on mobile browsers. If you see a blank map, check the browser's console for a mixed-content
 or permission error.
 
-**"📍 Locate me" shows an error or nothing happens**
+**"Locate" button shows an error or nothing happens**
 The browser requires explicit location permission. If you previously denied location access for the
 site, you need to re-enable it: in Chrome, click the lock icon in the address bar → Site settings →
 Location → Allow. On iOS Safari, Settings → Safari → Location → Allow While Using App. After
-granting permission, tap "📍 Locate me" again.
+granting permission, tap **Locate** again.
 
 **Route planning returns "No route found" for a nearby start/end**
 The free GraphHopper tier supports up to 500 requests/day. If you've exceeded the limit, requests
